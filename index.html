@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Find Me 💕</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=Raleway:wght@200;300;400;500;600&family=Dancing+Script:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    /* ── Reset ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    /* ── Design tokens ── */
+    :root {
+      --gold:        #d4a843;
+      --gold-light:  #f0c86a;
+      --rose:        #d4607a;
+      --rose-light:  #f07898;
+      --cream:       #f5ede0;
+      --bg:          #06060e;
+      --card-bg:     rgba(255,255,255,0.03);
+      --card-border: rgba(255,255,255,0.07);
+    }
+
+    html, body { min-height: 100%; background: var(--bg); color: var(--cream); overflow-x: hidden; }
+
+    /* ── Stars canvas ── */
+    #stars {
+      position: fixed; inset: 0;
+      width: 100%; height: 100%;
+      pointer-events: none; z-index: 0;
+    }
+
+    #root { position: relative; z-index: 1; min-height: 100vh; }
+
+    /* ── Typography ── */
+    .f-display { font-family: 'Cormorant Garamond', serif; }
+    .f-script  { font-family: 'Dancing Script', cursive; }
+    .f-body    { font-family: 'Raleway', sans-serif; }
+
+    /* ── Keyframes ── */
+    @keyframes fadeUp   { from { opacity:0; transform:translateY(28px); } to { opacity:1; transform:translateY(0); } }
+    @keyframes fadeIn   { from { opacity:0; } to { opacity:1; } }
+    @keyframes floatY   { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-14px); } }
+    @keyframes heartbeat{ 0%,65%,100%{transform:scale(1);}14%{transform:scale(1.3);}35%{transform:scale(1);}50%{transform:scale(1.18);} }
+    @keyframes shake    { 0%,100%{transform:translateX(0);}20%{transform:translateX(-10px);}40%{transform:translateX(10px);}60%{transform:translateX(-6px);}80%{transform:translateX(6px);} }
+    @keyframes spinGlow { 0%{transform:rotate(0deg)scale(1);opacity:1;}50%{transform:rotate(180deg)scale(1.4);opacity:.7;}100%{transform:rotate(360deg)scale(1);opacity:1;} }
+    @keyframes ticketIn { 0%{opacity:0;transform:translateY(60px)rotate(-4deg);}60%{transform:translateY(-8px)rotate(1deg);}100%{opacity:1;transform:translateY(0)rotate(0deg);} }
+    @keyframes pulse    { 0%,100%{box-shadow:0 0 0 0 rgba(212,168,67,.4);}50%{box-shadow:0 0 0 18px rgba(212,168,67,0);} }
+
+    /* ── Shared layout ── */
+    .page {
+      min-height: 100vh;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 28px 22px; gap: 28px;
+      font-family: 'Raleway', sans-serif; font-weight: 300;
+      animation: fadeIn .55s ease;
+    }
+
+    /* ── Buttons ── */
+    .btn-gold {
+      display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+      background: linear-gradient(135deg, #d4a843 0%, #c47c38 100%);
+      color: #06060e; border: none; border-radius: 60px;
+      padding: 16px 44px; cursor: pointer;
+      font-family: 'Raleway', sans-serif; font-size: 13px; font-weight: 600;
+      letter-spacing: 2px; text-transform: uppercase;
+      transition: transform .25s, box-shadow .25s;
+    }
+    .btn-gold:hover  { transform: translateY(-2px); box-shadow: 0 14px 42px rgba(212,168,67,.38); }
+    .btn-gold:active { transform: translateY(0); }
+    .btn-gold.pulse  { animation: pulse 2s ease-in-out infinite; }
+
+    /* ── Answer input ── */
+    .ans-input {
+      width: 100%; background: rgba(255,255,255,.05);
+      border: 1px solid rgba(255,255,255,.14); border-radius: 14px;
+      padding: 16px 22px; color: var(--cream); outline: none;
+      font-family: 'Cormorant Garamond', serif; font-size: 24px;
+      font-weight: 400; text-align: center; letter-spacing: 3px;
+      transition: border-color .3s;
+    }
+    .ans-input:focus { border-color: var(--gold); }
+    .ans-input.err   { border-color: var(--rose); animation: shake .42s ease; }
+
+    /* ── Progress dots ── */
+    .dot {
+      width: 9px; height: 9px; border-radius: 50%;
+      background: rgba(255,255,255,.13); transition: all .5s ease;
+    }
+    .dot.active { background: var(--gold); box-shadow: 0 0 10px rgba(212,168,67,.55); }
+    .dot.done   { background: var(--rose-light); }
+
+    /* ── Ticket ── */
+    .ticket-wrap {
+      position: relative; border-radius: 18px; overflow: hidden;
+      width: 100%; max-width: 420px;
+      background: linear-gradient(140deg, #130a20, #0b0b24);
+      border: 1px solid rgba(255,255,255,.08);
+      animation: ticketIn .9s cubic-bezier(.34,1.56,.64,1);
+    }
+    .ticket-spine {
+      position: absolute; left: 0; top: 0; bottom: 0; width: 7px;
+      background: linear-gradient(180deg, var(--gold), var(--rose), var(--gold));
+    }
+    .ticket-perf {
+      position: absolute; left: 115px; top: 0; bottom: 0; width: 1px;
+      background: repeating-linear-gradient(
+        180deg,
+        rgba(255,255,255,.18) 0px, rgba(255,255,255,.18) 5px,
+        transparent 5px, transparent 11px
+      );
+    }
+
+    /* ── Scrollbar ── */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(212,168,67,.3); border-radius: 2px; }
+  </style>
+</head>
+<body>
+<canvas id="stars"></canvas>
+<div id="root"></div>
+
+<!-- Stars animation -->
+<script>
+  const cvs = document.getElementById('stars');
+  const ctx = cvs.getContext('2d');
+  let stars = [];
+
+  function resize() {
+    cvs.width  = window.innerWidth;
+    cvs.height = window.innerHeight;
+    const n = Math.floor(cvs.width * cvs.height / 7000);
+    stars = Array.from({length: n}, () => ({
+      x: Math.random() * cvs.width,
+      y: Math.random() * cvs.height,
+      r: Math.random() * 1.4 + 0.2,
+      spd: Math.random() * .006 + .002,
+      phi: Math.random() * Math.PI * 2
+    }));
+  }
+
+  function draw(t) {
+    ctx.clearRect(0, 0, cvs.width, cvs.height);
+    for (const s of stars) {
+      const a = ((Math.sin(t * s.spd + s.phi) + 1) / 2) * .65 + .08;
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(255,248,228,${a})`;
+      ctx.fill();
+    }
+    requestAnimationFrame(draw);
+  }
+  resize();
+  requestAnimationFrame(draw);
+  window.addEventListener('resize', resize);
+</script>
+
+<!-- React app -->
+<script type="text/babel">
+const { useState, useEffect, useRef } = React;
+
+/* ═══════════════════════════════════════════
+   ⚙️  CONFIGURATION — update these values!
+   ═══════════════════════════════════════════ */
+const CFG = {
+  COME_RICE_BARS:      '10',    // white bars on main door
+  STATION_THAI:        'dlet',  // thai restaurant name at Central Station (case-insensitive)
+  AXEL_HEIGHT:         '75',    // 🔧 VERIFY: Axel Towers height in metres
+  BASTARD_TABLE:       '4',     // 🔧 UPDATE: the table number at Bastard bar
+  // ── Concert ticket ──────────────────────
+  CONCERT_ARTIST:      'Artist Name',                // 🎫 UPDATE
+  CONCERT_DATE:        'Saturday, 14th June 2025',   // 🎫 UPDATE
+  CONCERT_VENUE:       'Venue · Copenhagen',          // 🎫 UPDATE
+  CONCERT_TIME:        'Doors 19:00 · Show 20:30',   // 🎫 UPDATE
+};
+
+/* ═══════════════════════════════════════════
+   🗺️  LOCATION DATA
+   ═══════════════════════════════════════════ */
+const LOCS = [
+  {
+    id: 0,
+    name: 'Alf',
+    sub:  'Where It All Began',
+    emoji:'🍷',
+    vibe: 'Romantic',
+    col:  '#c4506e',
+    grad: 'rgba(80,10,30,.6)',
+    story:`Your boyfriend has been lost.\n\nAll we know is that he was wandering back to the very beginning — the place where his heart first did something embarrassing and unexpected.\n\nFind Alf. The place where it all started.`,
+    type: 'presence',
+    btn:  'I\'m here 💕',
+    msg:  'He was here... you can still feel the warmth he left behind. He\'s traced a path forward — following the taste of something new, something triangular...'
+  },
+  {
+    id: 1,
+    name: 'Come Rice',
+    sub:  'The Triangle Trail',
+    emoji:'🥟',
+    vibe: 'Adventurous',
+    col:  '#d47030',
+    grad: 'rgba(80,36,0,.6)',
+    story:`He convinced you to try it. "Just one bite," he said.\n\nYou loved it, of course — because he has impeccable taste in food... and in people.\n\nFind Come Rice. Then look very carefully at the main entrance door.`,
+    type: 'answer',
+    q:    'How many white bars are on the main entrance door?',
+    hint: 'Take your time and count every single one 👀',
+    ans:  CFG.COME_RICE_BARS,
+    msg:  'Sharp eyes! 🥟 He was definitely here. You can practically see his footprints. But then... something cold called to him. Something dangerously lactose-heavy.'
+  },
+  {
+    id: 2,
+    name: 'Ismageriet',
+    sub:  'The Dairy Disaster',
+    emoji:'🍦',
+    vibe: 'Funny 😂',
+    col:  '#28a870',
+    grad: 'rgba(0,60,30,.6)',
+    story:`He KNOWS he\'s lactose intolerant.\n\nHe KNOWS. But the ice cream looked too good, and one scoop became three, and now he is in a rather urgent situation.\n\nFind Ismageriet. Then find the nearest public toilet — quickly!`,
+    type: 'presence',
+    btn:  'Found it! 🚽 (he made it in time)',
+    msg:  'Crisis averted! 😂 You find a crumpled napkin near the door. On it, a tiny drawing of... a clock. A clock he is very, very proud of having finally located.'
+  },
+  {
+    id: 3,
+    name: 'Central Station',
+    sub:  'The Clock He Finally Found',
+    emoji:'🕰️',
+    vibe: 'Funny & Cute',
+    col:  '#d4a030',
+    grad: 'rgba(70,50,0,.6)',
+    story:`For weeks he talked about this clock.\n\n"It's beautiful," he said. "And HUGE." He had absolutely, embarrassingly, hilariously zero idea where it was.\n\nNavigate to the big clock at Copenhagen Central Station.`,
+    type: 'answer',
+    q:    'What\'s the name of the Thai restaurant inside the station?',
+    hint: 'Have a look around for restaurant signage near the clock area',
+    ans:  CFG.STATION_THAI,
+    msg:  'He stood right here and felt extremely pleased with himself 🕰️ He left a clue on the way out: "sometimes I need a view. Find me where the sky meets the city."'
+  },
+  {
+    id: 4,
+    name: 'Axel Towers',
+    sub:  'A View From Above',
+    emoji:'🏙️',
+    vibe: 'Dreamy',
+    col:  '#3878c0',
+    grad: 'rgba(0,30,80,.6)',
+    story:`Sometimes he needs perspective. When the world feels loud and his head feels full, he finds somewhere high and breathes.\n\nFind Axel Towers — the twisted towers where Copenhagen fans out beneath your feet like a painting.`,
+    type: 'answer',
+    q:    'How tall is Axel Towers? (in metres)',
+    hint: 'Look for information boards or plaques around the building',
+    ans:  CFG.AXEL_HEIGHT,
+    msg:  'From up here, everything is beautiful 🌆 Almost everything. He left one more clue: "find me where we pushed each other\'s buttons."'
+  },
+  {
+    id: 5,
+    name: 'Bastard',
+    sub:  'The Button Battle',
+    emoji:'🎮',
+    vibe: 'Competitive',
+    col:  '#7050a8',
+    grad: 'rgba(40,10,80,.6)',
+    story:`A place you both know well.\n\nWhere friendly competition turned fierce and absolutely nobody wanted to admit defeat. Where buttons were pushed — the ones on the table, not each other\'s.\n\nFind Bastard, and find your table.`,
+    type: 'answer',
+    q:    'Which table did we sit at?',
+    hint: 'You\'ll know it when you see it 😏',
+    ans:  CFG.BASTARD_TABLE,
+    msg:  'The battlefield! ⚔️ One last place remains — the most important one of all. Follow your heart. It knows exactly where to go.'
+  },
+  {
+    id: 6,
+    name: 'Nørreport',
+    sub:  'Where You Swept Me Off My Feet',
+    emoji:'💃',
+    vibe: 'Deeply Romantic',
+    col:  '#d44070',
+    grad: 'rgba(80,5,30,.6)',
+    story:`This is it.\n\nThe last location. The place where something shifted in him forever. Where he looked at you and knew — with complete, unshakeable, joyful certainty — that he was completely, hopelessly yours.\n\nFind your spot at Nørreport.`,
+    type: 'final',
+    btn:  'I found you 💕',
+    msg:  'You found me.'
+  }
+];
+
+/* ═══════════════════════════════════════════
+   FLOATING HEARTS
+   ═══════════════════════════════════════════ */
+function Hearts() {
+  return (
+    <div style={{position:'fixed',inset:0,pointerEvents:'none',overflow:'hidden',zIndex:0}}>
+      {['💕','✨','💫','🌹','💖','✨','💕','💫'].map((h,i)=>(
+        <div key={i} style={{
+          position:'absolute',
+          left:`${8+i*11.5}%`,
+          top:`${15+Math.sin(i*1.3)*45}%`,
+          fontSize:`${11+i%4*5}px`,
+          opacity:.05+(i%4)*.025,
+          animation:`floatY ${4.5+i*.65}s ease-in-out infinite`,
+          animationDelay:`${i*.6}s`,
+          filter:'blur(.4px)',
+          fontFamily:'serif',
+          userSelect:'none'
+        }}>{h}</div>
+      ))}
+    </div>
+  );
+}
+
+/* ═══════════════════════════════════════════
+   PROGRESS DOTS
+   ═══════════════════════════════════════════ */
+function Dots({cur, total}) {
+  return (
+    <div style={{display:'flex',gap:8,alignItems:'center'}}>
+      {Array.from({length:total},(_,i)=>(
+        <div key={i} className={`dot ${i<cur?'done':i===cur?'active':''}`} />
+      ))}
+    </div>
+  );
+}
+
+/* ═══════════════════════════════════════════
+   LANDING PAGE
+   ═══════════════════════════════════════════ */
+function Landing({onStart}) {
+  return (
+    <div className="page" style={{textAlign:'center',gap:32}}>
+      <div style={{animation:'fadeUp .9s ease .15s both'}}>
+        <div className="f-script" style={{
+          fontSize:'clamp(17px,4.5vw,24px)',
+          color:'rgba(212,168,67,.72)',
+          letterSpacing:2, marginBottom:18
+        }}>
+          a little adventure, just for you
+        </div>
+        <h1 className="f-display" style={{
+          fontSize:'clamp(48px,14vw,92px)',
+          fontWeight:300, lineHeight:1.05,
+          color:'var(--cream)', letterSpacing:'-1px'
+        }}>
+          Are You Ready<br/>
+          <em style={{color:'var(--gold)',fontStyle:'italic'}}>For An Adventure?</em>
+        </h1>
+      </div>
+
+      <p style={{
+        maxWidth:360, lineHeight:1.9, fontSize:17, fontWeight:300,
+        color:'rgba(245,237,224,.62)',
+        animation:'fadeUp .9s ease .45s both'
+      }}>
+        Somewhere in Copenhagen, someone very important is lost.
+        <br/>
+        <span style={{color:'var(--gold-light)',opacity:.95}}>Only you can find him. 💕</span>
+      </p>
+
+      <div style={{animation:'fadeUp .9s ease .72s both, floatY 3.2s ease-in-out 2s infinite'}}>
+        <button className="btn-gold pulse" onClick={onStart} style={{fontSize:15,padding:'18px 52px'}}>
+          Begin the Adventure →
+        </button>
+      </div>
+
+      <div style={{
+        position:'absolute', bottom:32,
+        animation:'fadeIn 2s ease 1.6s both',
+        opacity:0, fontSize:12, letterSpacing:4,
+        textTransform:'uppercase', color:'var(--gold)'
+      }}>
+        Happy Birthday ✨
+      </div>
+    </div>
+  );
+}
+
+/* ═══════════════════════════════════════════
+   STORY INTRO
+   ═══════════════════════════════════════════ */
+function StoryIntro({onContinue}) {
+  const [step, setStep] = useState(0);
+  const lines = [
+    'It was a perfectly ordinary day in Copenhagen...',
+    'When someone went missing.',
+    'Not in a worrying way.',
+    'More of a... romantically lost kind of way. 💕',
+    'He left behind a trail of clues.',
+    'And only one person in the world can follow them.',
+    'That person is you.'
+  ];
+
+  useEffect(()=>{
+    if (step < lines.length-1) {
+      const t = setTimeout(()=>setStep(s=>s+1), 1450);
+      return ()=>clearTimeout(t);
+    }
+  },[step]);
+
+  const last = step === lines.length - 1;
+  return (
+    <div className="page" style={{textAlign:'center',gap:36}}>
+      <div style={{minHeight:220,display:'flex',flexDirection:'column',justifyContent:'center',gap:16}}>
+        {lines.slice(0, step+1).map((line, i) => (
+          <p key={i} className="f-display" style={{
+            fontSize: i===lines.length-1 ? 'clamp(30px,8vw,52px)' : 'clamp(18px,5vw,24px)',
+            fontWeight: i===lines.length-1 ? 400 : 300,
+            fontStyle: i===lines.length-1 ? 'italic' : 'normal',
+            color: i===lines.length-1 ? 'var(--gold)' : 'rgba(245,237,224,.72)',
+            animation:'fadeUp .8s ease',
+            letterSpacing: .5,
+            lineHeight: 1.3
+          }}>
+            {line}
+          </p>
+        ))}
+      </div>
+      {last && (
+        <button className="btn-gold" onClick={onContinue} style={{animation:'fadeUp .65s ease'}}>
+          Let's Find Him →
+        </button>
+      )}
+    </div>
+  );
+}
+
+/* ═══════════════════════════════════════════
+   UNLOCK OVERLAY
+   ═══════════════════════════════════════════ */
+function UnlockOverlay({loc, onContinue}) {
+  return (
+    <div style={{
+      position:'fixed',inset:0,zIndex:30,
+      background:'rgba(6,6,14,.97)',
+      display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',
+      gap:26,padding:'32px 26px',
+      animation:'fadeIn .4s ease'
+    }}>
+      <div style={{fontSize:68,animation:'spinGlow .85s ease'}}>✨</div>
+      <p className="f-display" style={{
+        fontSize:'clamp(30px,9vw,52px)',fontWeight:300,fontStyle:'italic',
+        color:'var(--gold)',textAlign:'center',
+        animation:'fadeUp .6s ease .28s both',opacity:0
+      }}>
+        Location Found!
+      </p>
+      <p style={{
+        fontSize:17,lineHeight:1.9,color:'rgba(245,237,224,.68)',
+        textAlign:'center',maxWidth:360,fontWeight:300,
+        animation:'fadeUp .6s ease .5s both',opacity:0
+      }}>
+        {loc.msg}
+      </p>
+      <button
+        className="btn-gold"
+        style={{animation:'fadeUp .6s ease .75s both',opacity:0}}
+        onClick={onContinue}
+      >
+        Continue →
+      </button>
+    </div>
+  );
+}
+
+/* ═══════════════════════════════════════════
+   LOCATION VIEW
+   ═══════════════════════════════════════════ */
+function LocationView({loc, idx, total, onComplete}) {
+  const [ans, setAns]       = useState('');
+  const [err, setErr]       = useState(false);
+  const [unlocked, setUnlocked] = useState(false);
+  const inputRef = useRef();
+
+  const submit = () => {
+    if (loc.type === 'presence' || loc.type === 'final') {
+      setUnlocked(true); return;
+    }
+    if (ans.trim().toLowerCase() === loc.ans.toLowerCase()) {
+      setUnlocked(true);
+    } else {
+      setErr(true);
+      setTimeout(()=>setErr(false), 480);
+    }
+  };
+
+  return (
+    <div className="page" style={{paddingTop:64,paddingBottom:64}}>
+      {/* Top bar */}
+      <div style={{
+        position:'fixed',top:0,left:0,right:0,zIndex:20,
+        padding:'14px 24px',
+        display:'flex',justifyContent:'space-between',alignItems:'center',
+        background:'linear-gradient(180deg,rgba(6,6,14,.96) 0%,transparent 100%)'
+      }}>
+        <span className="f-script" style={{color:'var(--gold)',fontSize:21,opacity:.8}}>
+          find me 💕
+        </span>
+        <Dots cur={idx} total={total} />
+      </div>
+
+      {/* Unlock overlay */}
+      {unlocked && <UnlockOverlay loc={loc} onContinue={onComplete} />}
+
+      {/* Vibe badge */}
+      <div style={{
+        display:'inline-flex',alignItems:'center',gap:8,
+        background:`${loc.col}1e`,
+        border:`1px solid ${loc.col}40`,
+        borderRadius:50,padding:'6px 18px',
+        animation:'fadeUp .6s ease .1s both'
+      }}>
+        <span style={{fontSize:18}}>{loc.emoji}</span>
+        <span style={{fontSize:11,letterSpacing:2.5,textTransform:'uppercase',color:loc.col,fontWeight:600}}>
+          {loc.vibe}
+        </span>
+      </div>
+
+      {/* Title */}
+      <div style={{textAlign:'center',animation:'fadeUp .6s ease .2s both'}}>
+        <h2 className="f-display" style={{
+          fontSize:'clamp(40px,12vw,72px)',
+          fontWeight:400,color:'var(--cream)',lineHeight:1.05,marginBottom:8
+        }}>
+          {loc.name}
+        </h2>
+        <p className="f-script" style={{fontSize:22,color:loc.col,opacity:.9}}>
+          {loc.sub}
+        </p>
+        <p style={{fontSize:11,letterSpacing:3.5,textTransform:'uppercase',color:'rgba(245,237,224,.25)',marginTop:8}}>
+          Location {idx+1} of {total}
+        </p>
+      </div>
+
+      {/* Story card */}
+      <div style={{
+        maxWidth:480,width:'100%',
+        background:loc.grad,
+        border:`1px solid ${loc.col}20`,
+        borderLeft:`3px solid ${loc.col}70`,
+        borderRadius:20,padding:'26px 30px',
+        animation:'fadeUp .6s ease .3s both'
+      }}>
+        <p style={{
+          fontSize:16,lineHeight:2,
+          color:'rgba(245,237,224,.82)',
+          whiteSpace:'pre-line',fontWeight:300
+        }}>
+          {loc.story}
+        </p>
+      </div>
+
+      {/* Clue / action */}
+      <div style={{maxWidth:480,width:'100%',animation:'fadeUp .6s ease .42s both'}}>
+        {loc.type === 'answer' && (
+          <div style={{display:'flex',flexDirection:'column',gap:14}}>
+            <div style={{
+              background:'rgba(255,255,255,.03)',
+              border:'1px solid rgba(255,255,255,.08)',
+              borderRadius:16,padding:'18px 24px'
+            }}>
+              <p style={{fontSize:11,letterSpacing:2.5,textTransform:'uppercase',color:'rgba(245,237,224,.35)',marginBottom:12}}>
+                Your Clue
+              </p>
+              <p className="f-display" style={{
+                fontSize:21,fontWeight:400,fontStyle:'italic',
+                color:'var(--cream)',lineHeight:1.55
+              }}>
+                "{loc.q}"
+              </p>
+              {loc.hint && (
+                <p style={{fontSize:13,color:'rgba(245,237,224,.32)',marginTop:10,fontStyle:'italic'}}>
+                  💡 {loc.hint}
+                </p>
+              )}
+            </div>
+
+            <input
+              ref={inputRef}
+              className={`ans-input${err?' err':''}`}
+              type="text"
+              placeholder="Your answer..."
+              value={ans}
+              onChange={e=>setAns(e.target.value)}
+              onKeyDown={e=>e.key==='Enter'&&submit()}
+            />
+
+            {err && (
+              <p style={{textAlign:'center',color:'var(--rose-light)',fontSize:14,animation:'fadeIn .3s ease'}}>
+                Not quite — look a little more carefully 👀
+              </p>
+            )}
+
+            <button className="btn-gold" onClick={submit} style={{width:'100%'}}>
+              Submit Answer
+            </button>
+          </div>
+        )}
+
+        {(loc.type === 'presence' || loc.type === 'final') && (
+          <div style={{textAlign:'center'}}>
+            <button
+              className="btn-gold pulse"
+              onClick={submit}
+              style={{fontSize:17,padding:'20px 52px'}}
+            >
+              {loc.btn}
+            </button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/* ═══════════════════════════════════════════
+   FINAL REVEAL
+   ═══════════════════════════════════════════ */
+function FinalReveal() {
+  const [step, setStep] = useState(0);
+
+  return (
+    <div className="page" style={{paddingTop:60,paddingBottom:60}}>
+      {step === 0 && (
+        <div style={{textAlign:'center',animation:'fadeIn .8s ease',display:'flex',flexDirection:'column',alignItems:'center',gap:28}}>
+          <div style={{fontSize:80,animation:'heartbeat 2s ease infinite'}}>💕</div>
+          <h2 className="f-display" style={{
+            fontSize:'clamp(44px,14vw,84px)',
+            fontWeight:300,fontStyle:'italic',
+            color:'var(--cream)',lineHeight:1.05
+          }}>
+            You found me.
+          </h2>
+          <p style={{
+            fontSize:18,lineHeight:2,color:'rgba(245,237,224,.68)',
+            maxWidth:360,fontWeight:300,
+            animation:'fadeUp .8s ease .4s both'
+          }}>
+            I was never really lost.<br/>
+            I was just waiting for you to find me,<br/>
+            the way you always do. 💕
+          </p>
+          <button
+            className="btn-gold"
+            style={{animation:'fadeUp .7s ease .8s both'}}
+            onClick={()=>setStep(1)}
+          >
+            There's something for you →
+          </button>
+        </div>
+      )}
+
+      {step === 1 && (
+        <div style={{
+          width:'100%',maxWidth:460,
+          display:'flex',flexDirection:'column',alignItems:'center',gap:28
+        }}>
+          <p className="f-script" style={{
+            fontSize:28,color:'var(--gold)',opacity:.92,
+            textAlign:'center',
+            animation:'fadeUp .7s ease'
+          }}>
+            one more adventure together...
+          </p>
+
+          {/* ── Concert Ticket ── */}
+          <div className="ticket-wrap">
+            <div className="ticket-spine" />
+            <div className="ticket-perf" />
+
+            {/* Stub */}
+            <div style={{
+              position:'absolute',left:14,top:0,bottom:0,width:95,
+              display:'flex',flexDirection:'column',
+              alignItems:'center',justifyContent:'center',
+              gap:10,padding:'24px 0'
+            }}>
+              <div style={{
+                writingMode:'vertical-rl',textTransform:'uppercase',
+                letterSpacing:3.5,fontSize:9,color:'var(--gold)',
+                fontFamily:'Raleway,sans-serif',fontWeight:600,opacity:.8
+              }}>
+                Admit One
+              </div>
+              <div style={{fontSize:28,opacity:.5}}>🎵</div>
+              <div style={{
+                writingMode:'vertical-rl',textTransform:'uppercase',
+                letterSpacing:2.5,fontSize:8,
+                color:'rgba(245,237,224,.35)',fontFamily:'Raleway,sans-serif'
+              }}>
+                {CFG.CONCERT_DATE}
+              </div>
+            </div>
+
+            {/* Main body */}
+            <div style={{marginLeft:118,padding:'30px 26px 30px 18px'}}>
+              <p style={{
+                fontSize:10,letterSpacing:3.5,textTransform:'uppercase',
+                color:'var(--gold)',marginBottom:12,opacity:.8,
+                fontFamily:'Raleway,sans-serif',fontWeight:600
+              }}>
+                ✦  Special Evening  ✦
+              </p>
+              <h3 className="f-display" style={{
+                fontSize:'clamp(26px,7vw,38px)',fontWeight:400,
+                color:'var(--cream)',lineHeight:1.1,marginBottom:18
+              }}>
+                {CFG.CONCERT_ARTIST}
+              </h3>
+              <div style={{display:'flex',flexDirection:'column',gap:8,marginBottom:20}}>
+                <div style={{display:'flex',gap:10,alignItems:'center'}}>
+                  <span style={{fontSize:15,opacity:.45}}>📅</span>
+                  <span style={{fontSize:14,color:'rgba(245,237,224,.68)',fontFamily:'Raleway,sans-serif',fontWeight:300}}>
+                    {CFG.CONCERT_DATE}
+                  </span>
+                </div>
+                <div style={{display:'flex',gap:10,alignItems:'center'}}>
+                  <span style={{fontSize:15,opacity:.45}}>📍</span>
+                  <span style={{fontSize:14,color:'rgba(245,237,224,.68)',fontFamily:'Raleway,sans-serif',fontWeight:300}}>
+                    {CFG.CONCERT_VENUE}
+                  </span>
+                </div>
+                <div style={{display:'flex',gap:10,alignItems:'center'}}>
+                  <span style={{fontSize:15,opacity:.45}}>🕖</span>
+                  <span style={{fontSize:14,color:'rgba(245,237,224,.68)',fontFamily:'Raleway,sans-serif',fontWeight:300}}>
+                    {CFG.CONCERT_TIME}
+                  </span>
+                </div>
+              </div>
+
+              {/* Decorative barcode */}
+              <div style={{display:'flex',gap:2,marginBottom:16,alignItems:'flex-end'}}>
+                {[3,1,2,1,4,1,2,1,3,2,1,4,2,1,3,1,2,1,2,4,1,3].map((h,i)=>(
+                  <div key={i} style={{
+                    width:i%3===0?'3px':'1.5px',
+                    height:`${h*6}px`,
+                    background:`rgba(245,237,224,${.15+(i%5)*.07})`,
+                    borderRadius:1
+                  }}/>
+                ))}
+              </div>
+
+              <p className="f-script" style={{fontSize:15,color:'var(--rose-light)',opacity:.85}}>
+                with love, from me to you 💕
+              </p>
+            </div>
+          </div>
+
+          {/* Sign-off */}
+          <div style={{
+            textAlign:'center',marginTop:8,
+            animation:'fadeIn 1.2s ease .5s both',opacity:0
+          }}>
+            <p className="f-display" style={{
+              fontSize:'clamp(18px,5vw,26px)',fontStyle:'italic',
+              color:'rgba(245,237,224,.58)',lineHeight:1.8
+            }}>
+              Happy Birthday, my love.<br/>
+              <span style={{color:'var(--gold)'}}>Here's to every adventure still ahead. 🥂</span>
+            </p>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ═══════════════════════════════════════════
+   ROOT APP
+   ═══════════════════════════════════════════ */
+function App() {
+  const [phase, setPhase]   = useState('landing'); // landing|intro|locations|finale
+  const [locIdx, setLocIdx] = useState(0);
+
+  const advance = () => {
+    const next = locIdx + 1;
+    if (next >= LOCS.length) {
+      setPhase('finale');
+    } else {
+      setLocIdx(next);
+    }
+  };
+
+  return (
+    <>
+      <Hearts />
+      <div style={{position:'relative',zIndex:1}}>
+        {phase === 'landing'   && <Landing onStart={()=>setPhase('intro')} />}
+        {phase === 'intro'     && <StoryIntro onContinue={()=>setPhase('locations')} />}
+        {phase === 'locations' && (
+          <LocationView
+            key={locIdx}
+            loc={LOCS[locIdx]}
+            idx={locIdx}
+            total={LOCS.length}
+            onComplete={advance}
+          />
+        )}
+        {phase === 'finale' && <FinalReveal />}
+      </div>
+    </>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>
