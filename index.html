@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
-  <title>Find Me 💕</title>
+  <title>Find Him 💕</title>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=Raleway:wght@200;300;400;500;600&family=Dancing+Script:wght@500;600;700&display=swap" rel="stylesheet" />
   <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
   <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
@@ -172,10 +172,10 @@ const CFG = {
   AXEL_HEIGHT:         '75',    // 🔧 VERIFY: Axel Towers height in metres
   BASTARD_TABLE:       '4',     // 🔧 UPDATE: the table number at Bastard bar
   // ── Concert ticket ──────────────────────
-  CONCERT_ARTIST:      'Artist Name',                // 🎫 UPDATE
-  CONCERT_DATE:        'Saturday, 14th June 2025',   // 🎫 UPDATE
-  CONCERT_VENUE:       'Venue · Copenhagen',          // 🎫 UPDATE
-  CONCERT_TIME:        'Doors 19:00 · Show 20:30',   // 🎫 UPDATE
+  CONCERT_ARTIST:      'Bedouine',                // 🎫 UPDATE
+  CONCERT_DATE:        'Tuesday, 1st September 2026',   // 🎫 UPDATE
+  CONCERT_VENUE:       'DR Koncerthuset',          // 🎫 UPDATE
+  CONCERT_TIME:        'Show 20:30 Duration: 1 hour 30 minutes',   // 🎫 UPDATE
 };
 
 /* ═══════════════════════════════════════════
@@ -190,10 +190,16 @@ const LOCS = [
     vibe: 'Romantic',
     col:  '#c4506e',
     grad: 'rgba(80,10,30,.6)',
-    story:`Your boyfriend has been lost.\n\nAll we know is that he was wandering back to the very beginning — the place where his heart first did something embarrassing and unexpected.\n\nFind Alf. The place where it all started.`,
-    type: 'presence',
+    story:`Your boyfriend has been lost.\n\nAll we know is that he was wandering back to the very beginning — the magical place where your eyes first met.`,
+    type: 'guess',
+    q:    'Go to where it all started',
+    ans:  'alf',
     btn:  'I\'m here 💕',
-    msg:  'He was here... you can still feel the warmth he left behind. He\'s traced a path forward — following the taste of something new, something triangular...'
+    msg:  'He was here... you can still feel the warmth he left behind.',
+    nextClue: {
+      text: 'He\'s traced a path forward — following the taste of something new, something triangular...',
+      ans:  'come'
+    }
   },
   {
     id: 1,
@@ -208,7 +214,11 @@ const LOCS = [
     q:    'How many white bars are on the main entrance door?',
     hint: 'Take your time and count every single one 👀',
     ans:  CFG.COME_RICE_BARS,
-    msg:  'Sharp eyes! 🥟 He was definitely here. You can practically see his footprints. But then... something cold called to him. Something dangerously lactose-heavy.'
+    msg:  'Sharp eyes! 🥟 He was definitely here. You can practically see his footprints.',
+    nextClue: {
+      text: 'But then... something cold called to him. Something dangerously lactose-heavy.',
+      ans:  'ismageriet'
+    }
   },
   {
     id: 2,
@@ -218,10 +228,14 @@ const LOCS = [
     vibe: 'Funny 😂',
     col:  '#28a870',
     grad: 'rgba(0,60,30,.6)',
-    story:`He KNOWS he\'s lactose intolerant.\n\nHe KNOWS. But the ice cream looked too good, and one scoop became three, and now he is in a rather urgent situation.\n\nFind Ismageriet. Then find the nearest public toilet — quickly!`,
+    story:`He KNOWS he\'s lactose intolerant.\n\nHe KNOWS. But the ice cream looked too good, and one scoop became three, and now he is in a rather urgent situation.\n\nFind the nearest public toilet — quickly!`,
     type: 'presence',
     btn:  'Found it! 🚽 (he made it in time)',
-    msg:  'Crisis averted! 😂 You find a crumpled napkin near the door. On it, a tiny drawing of... a clock. A clock he is very, very proud of having finally located.'
+    msg:  'Crisis averted! 😂 He made it. Just.',
+    nextClue: {
+      text: 'He left a trail leading somewhere grand. Somewhere with trains, and a clock he is embarrassingly proud of finding.',
+      ans:  'central station'
+    }
   },
   {
     id: 3,
@@ -231,12 +245,16 @@ const LOCS = [
     vibe: 'Funny & Cute',
     col:  '#d4a030',
     grad: 'rgba(70,50,0,.6)',
-    story:`For weeks he talked about this clock.\n\n"It's beautiful," he said. "And HUGE." He had absolutely, embarrassingly, hilariously zero idea where it was.\n\nNavigate to the big clock at Copenhagen Central Station.`,
+    story:`For weeks he talked about this clock.\n\n"It's beautiful," he said. "And HUGE." He had absolutely, embarrassingly, hilariously zero idea where it was.\n\nFind the clock.`,
     type: 'answer',
     q:    'What\'s the name of the Thai restaurant inside the station?',
     hint: 'Have a look around for restaurant signage near the clock area',
     ans:  CFG.STATION_THAI,
-    msg:  'He stood right here and felt extremely pleased with himself 🕰️ He left a clue on the way out: "sometimes I need a view. Find me where the sky meets the city."'
+    msg:  'He stood right here and felt extremely pleased with himself 🕰️',
+    nextClue: {
+      text: 'He left a clue on the way out: "sometimes I need a view. Find me where the sky meets the city."',
+      ans:  'axel towers'
+    }
   },
   {
     id: 4,
@@ -251,7 +269,11 @@ const LOCS = [
     q:    'How tall is Axel Towers? (in metres)',
     hint: 'Look for information boards or plaques around the building',
     ans:  CFG.AXEL_HEIGHT,
-    msg:  'From up here, everything is beautiful 🌆 Almost everything. He left one more clue: "find me where we pushed each other\'s buttons."'
+    msg:  'From up here, everything is beautiful 🌆',
+    nextClue: {
+      text: 'He left one more clue: "find me where we pushed each other\'s buttons."',
+      ans:  'bastard'
+    }
   },
   {
     id: 5,
@@ -261,12 +283,16 @@ const LOCS = [
     vibe: 'Competitive',
     col:  '#7050a8',
     grad: 'rgba(40,10,80,.6)',
-    story:`A place you both know well.\n\nWhere friendly competition turned fierce and absolutely nobody wanted to admit defeat. Where buttons were pushed — the ones on the table, not each other\'s.\n\nFind Bastard, and find your table.`,
+    story:`A place you both know well.\n\nWhere friendly competition turned fierce and absolutely nobody wanted to admit defeat. Where buttons were pushed — the ones on the table, not each other\'s.\n\nFind your table.`,
     type: 'answer',
     q:    'Which table did we sit at?',
-    hint: 'You\'ll know it when you see it 😏',
     ans:  CFG.BASTARD_TABLE,
-    msg:  'The battlefield! ⚔️ One last place remains — the most important one of all. Follow your heart. It knows exactly where to go.'
+    hint: 'You\'ll know it when you see it 😏',
+    msg:  'The battlefield! ⚔️',
+    nextClue: {
+      text: 'One last place remains — the most important one of all. Follow your heart. It knows exactly where to go.',
+      ans:  'norreport'
+    }
   },
   {
     id: 6,
@@ -276,7 +302,7 @@ const LOCS = [
     vibe: 'Deeply Romantic',
     col:  '#d44070',
     grad: 'rgba(80,5,30,.6)',
-    story:`This is it.\n\nThe last location. The place where something shifted in him forever. Where he looked at you and knew — with complete, unshakeable, joyful certainty — that he was completely, hopelessly yours.\n\nFind your spot at Nørreport.`,
+    story:`This is it.\n\nThe last location. The place where something shifted in him forever. Where he looked at you and knew — with complete, unshakeable, joyful certainty — that he was completely, hopelessly yours.`,
     type: 'final',
     btn:  'I found you 💕',
     msg:  'You found me.'
@@ -332,7 +358,6 @@ function Landing({onStart}) {
           color:'rgba(212,168,67,.72)',
           letterSpacing:2, marginBottom:18
         }}>
-          a little adventure, just for you
         </div>
         <h1 className="f-display" style={{
           fontSize:'clamp(48px,14vw,92px)',
@@ -354,7 +379,37 @@ function Landing({onStart}) {
         <span style={{color:'var(--gold-light)',opacity:.95}}>Only you can find him. 💕</span>
       </p>
 
-      <div style={{animation:'fadeUp .9s ease .72s both, floatY 3.2s ease-in-out 2s infinite'}}>
+      <div style={{
+        display:'flex', flexDirection:'column', gap:10,
+        maxWidth:320, width:'100%',
+        animation:'fadeUp .9s ease .62s both'
+      }}>
+        <p style={{
+          fontSize:11, letterSpacing:3, textTransform:'uppercase',
+          color:'rgba(245,237,224,.28)', marginBottom:4, textAlign:'center'
+        }}>
+          Before you begin, you will need
+        </p>
+        {[
+          { icon:'☀️', label:'Good weather outside' },
+          { icon:'⏳', label:'A couple of hours to spare' },
+          { icon:'🥰', label:'A companion who is expert in being lost' },
+        ].map(({icon, label}) => (
+          <div key={label} style={{
+            display:'flex', alignItems:'center', gap:14,
+            background:'rgba(255,255,255,.04)',
+            border:'1px solid rgba(255,255,255,.07)',
+            borderRadius:12, padding:'12px 18px'
+          }}>
+            <span style={{fontSize:20}}>{icon}</span>
+            <span style={{fontSize:14, fontWeight:300, color:'rgba(245,237,224,.62)', letterSpacing:.4}}>
+              {label}
+            </span>
+          </div>
+        ))}
+      </div>
+
+      <div style={{animation:'fadeUp .9s ease .82s both, floatY 3.2s ease-in-out 2s infinite'}}>
         <button className="btn-gold pulse" onClick={onStart} style={{fontSize:15,padding:'18px 52px'}}>
           Begin the Adventure →
         </button>
@@ -368,6 +423,112 @@ function Landing({onStart}) {
       }}>
         Happy Birthday ✨
       </div>
+    </div>
+  );
+}
+
+/* ═══════════════════════════════════════════
+   PIN ENTRY
+   ═══════════════════════════════════════════ */
+function PinEntry({onUnlock}) {
+  const [digits, setDigits] = useState(['','','','']);
+  const [err, setErr]       = useState(false);
+  const [ok, setOk]         = useState(false);
+  const refs = [useRef(), useRef(), useRef(), useRef()];
+  const CODE = '0427';
+
+  const handleKey = (i, e) => {
+    if (e.key === 'Backspace') {
+      if (digits[i]) {
+        const d = [...digits]; d[i] = ''; setDigits(d);
+      } else if (i > 0) {
+        refs[i-1].current.focus();
+      }
+      return;
+    }
+    if (!/^\d$/.test(e.key)) return;
+    const d = [...digits]; d[i] = e.key; setDigits(d);
+    if (i < 3) { refs[i+1].current.focus(); return; }
+    // last digit — check code
+    const code = [...d].join('');
+    if (code === CODE) {
+      setOk(true);
+      setTimeout(onUnlock, 900);
+    } else {
+      setErr(true);
+      setTimeout(()=>{ setErr(false); setDigits(['','','','']); refs[0].current.focus(); }, 520);
+    }
+  };
+
+  return (
+    <div className="page" style={{textAlign:'center',gap:34}}>
+      <div style={{animation:'fadeUp .9s ease .1s both'}}>
+        <div style={{fontSize:52,marginBottom:16}}>🔐</div>
+        <h2 className="f-display" style={{
+          fontSize:'clamp(34px,10vw,62px)',
+          fontWeight:300,fontStyle:'italic',
+          color:'var(--cream)',lineHeight:1.1,marginBottom:10
+        }}>
+          Enter the Code
+        </h2>
+        <p style={{
+          fontSize:15,color:'rgba(245,237,224,.5)',
+          fontWeight:300,letterSpacing:.5
+        }}>
+          A secret number unlocks the adventure
+        </p>
+      </div>
+
+      <div style={{
+        display:'flex',gap:14,justifyContent:'center',
+        animation:'fadeUp .9s ease .3s both'
+      }}>
+        {digits.map((d, i) => (
+          <input
+            key={i}
+            ref={refs[i]}
+            type="tel"
+            inputMode="numeric"
+            maxLength={1}
+            value={d}
+            onChange={()=>{}}
+            onKeyDown={e=>handleKey(i, e)}
+            autoFocus={i===0}
+            style={{
+              width:64, height:76,
+              background: ok
+                ? 'rgba(40,168,112,.18)'
+                : err ? 'rgba(212,96,122,.12)' : 'rgba(255,255,255,.05)',
+              border: `2px solid ${ok ? '#28a870' : err ? 'var(--rose)' : 'rgba(255,255,255,.14)'}`,
+              borderRadius:14,
+              color:'var(--cream)',
+              fontSize:34,fontFamily:'Cormorant Garamond, serif',
+              fontWeight:400,textAlign:'center',
+              outline:'none',caretColor:'transparent',
+              transition:'border-color .25s, background .25s',
+              animation: err ? 'shake .42s ease' : 'none'
+            }}
+          />
+        ))}
+      </div>
+
+      {err && (
+        <p style={{
+          color:'var(--rose-light)',fontSize:14,
+          animation:'fadeIn .3s ease'
+        }}>
+          That's not right — try again 💭
+        </p>
+      )}
+      {ok && (
+        <p style={{
+          color:'#28a870',fontSize:16,
+          fontFamily:'Cormorant Garamond,serif',fontStyle:'italic',
+          animation:'fadeIn .4s ease'
+        }}>
+          ✓ Welcome, my love...
+        </p>
+      )}
     </div>
   );
 }
@@ -425,6 +586,21 @@ function StoryIntro({onContinue}) {
    UNLOCK OVERLAY
    ═══════════════════════════════════════════ */
 function UnlockOverlay({loc, onContinue}) {
+  const [clueAns, setClueAns] = useState('');
+  const [clueErr, setClueErr] = useState(false);
+  const [clueSolved, setClueSolved] = useState(false);
+
+  const norm = s => s.trim().toLowerCase().replace(/ø/g,'o').replace(/æ/g,'ae').replace(/å/g,'aa');
+
+  const submitClue = () => {
+    if (norm(clueAns) === norm(loc.nextClue.ans)) {
+      setClueSolved(true);
+    } else {
+      setClueErr(true);
+      setTimeout(()=>setClueErr(false), 480);
+    }
+  };
+
   return (
     <div style={{
       position:'fixed',inset:0,zIndex:30,
@@ -441,20 +617,55 @@ function UnlockOverlay({loc, onContinue}) {
       }}>
         Location Found!
       </p>
-      <p style={{
-        fontSize:17,lineHeight:1.9,color:'rgba(245,237,224,.68)',
-        textAlign:'center',maxWidth:360,fontWeight:300,
-        animation:'fadeUp .6s ease .5s both',opacity:0
-      }}>
-        {loc.msg}
-      </p>
-      <button
-        className="btn-gold"
-        style={{animation:'fadeUp .6s ease .75s both',opacity:0}}
-        onClick={onContinue}
-      >
-        Continue →
-      </button>
+      {!clueSolved && (
+        <p style={{
+          fontSize:17,lineHeight:1.9,color:'rgba(245,237,224,.68)',
+          textAlign:'center',maxWidth:360,fontWeight:300,
+          animation:'fadeUp .6s ease .5s both',opacity:0
+        }}>
+          {loc.msg}
+        </p>
+      )}
+
+      {loc.nextClue && !clueSolved && (
+        <div style={{
+          width:'100%',maxWidth:360,display:'flex',flexDirection:'column',gap:14,
+          animation:'fadeUp .6s ease .65s both',opacity:0
+        }}>
+          <p className="f-display" style={{
+            fontSize:19,fontWeight:400,fontStyle:'italic',
+            color:'rgba(245,237,224,.72)',textAlign:'center',lineHeight:1.6
+          }}>
+            "{loc.nextClue.text}"
+          </p>
+          <input
+            className={`ans-input${clueErr?' err':''}`}
+            type="text"
+            placeholder="Where next?"
+            value={clueAns}
+            onChange={e=>setClueAns(e.target.value)}
+            onKeyDown={e=>e.key==='Enter'&&submitClue()}
+          />
+          {clueErr && (
+            <p style={{textAlign:'center',color:'var(--rose-light)',fontSize:14,animation:'fadeIn .3s ease'}}>
+              Keep thinking... 💭
+            </p>
+          )}
+          <button className="btn-gold" onClick={submitClue} style={{width:'100%'}}>
+            Submit
+          </button>
+        </div>
+      )}
+
+      {(!loc.nextClue || clueSolved) && (
+        <button
+          className="btn-gold"
+          style={{animation:'fadeUp .6s ease .75s both',opacity:0}}
+          onClick={onContinue}
+        >
+          Continue →
+        </button>
+      )}
     </div>
   );
 }
@@ -463,16 +674,39 @@ function UnlockOverlay({loc, onContinue}) {
    LOCATION VIEW
    ═══════════════════════════════════════════ */
 function LocationView({loc, idx, total, onComplete}) {
-  const [ans, setAns]       = useState('');
-  const [err, setErr]       = useState(false);
+  const [ans, setAns]           = useState('');
+  const [err, setErr]           = useState(false);
   const [unlocked, setUnlocked] = useState(false);
+  const [guessOk, setGuessOk]   = useState(false);
+  const [q2Ans, setQ2Ans]       = useState('');
+  const [q2Err, setQ2Err]       = useState(false);
   const inputRef = useRef();
+
+  const norm = s => s.trim().toLowerCase().replace(/ø/g,'o').replace(/æ/g,'ae').replace(/å/g,'aa');
+
+  const submitQ2 = () => {
+    if (norm(q2Ans) === norm(loc.ans2)) {
+      setUnlocked(true);
+    } else {
+      setQ2Err(true);
+      setTimeout(()=>setQ2Err(false), 480);
+    }
+  };
 
   const submit = () => {
     if (loc.type === 'presence' || loc.type === 'final') {
       setUnlocked(true); return;
     }
-    if (ans.trim().toLowerCase() === loc.ans.toLowerCase()) {
+    if (loc.type === 'guess') {
+      if (norm(ans) === norm(loc.ans)) {
+        setGuessOk(true);
+      } else {
+        setErr(true);
+        setTimeout(()=>setErr(false), 480);
+      }
+      return;
+    }
+    if (norm(ans) === norm(loc.ans)) {
       setUnlocked(true);
     } else {
       setErr(true);
@@ -490,7 +724,7 @@ function LocationView({loc, idx, total, onComplete}) {
         background:'linear-gradient(180deg,rgba(6,6,14,.96) 0%,transparent 100%)'
       }}>
         <span className="f-script" style={{color:'var(--gold)',fontSize:21,opacity:.8}}>
-          find me 💕
+          find him 💕
         </span>
         <Dots cur={idx} total={total} />
       </div>
@@ -498,27 +732,13 @@ function LocationView({loc, idx, total, onComplete}) {
       {/* Unlock overlay */}
       {unlocked && <UnlockOverlay loc={loc} onContinue={onComplete} />}
 
-      {/* Vibe badge */}
-      <div style={{
-        display:'inline-flex',alignItems:'center',gap:8,
-        background:`${loc.col}1e`,
-        border:`1px solid ${loc.col}40`,
-        borderRadius:50,padding:'6px 18px',
-        animation:'fadeUp .6s ease .1s both'
-      }}>
-        <span style={{fontSize:18}}>{loc.emoji}</span>
-        <span style={{fontSize:11,letterSpacing:2.5,textTransform:'uppercase',color:loc.col,fontWeight:600}}>
-          {loc.vibe}
-        </span>
-      </div>
-
       {/* Title */}
       <div style={{textAlign:'center',animation:'fadeUp .6s ease .2s both'}}>
         <h2 className="f-display" style={{
           fontSize:'clamp(40px,12vw,72px)',
           fontWeight:400,color:'var(--cream)',lineHeight:1.05,marginBottom:8
         }}>
-          {loc.name}
+          {loc.type === 'guess' && !guessOk ? '...' : loc.name}
         </h2>
         <p className="f-script" style={{fontSize:22,color:loc.col,opacity:.9}}>
           {loc.sub}
@@ -548,6 +768,95 @@ function LocationView({loc, idx, total, onComplete}) {
 
       {/* Clue / action */}
       <div style={{maxWidth:480,width:'100%',animation:'fadeUp .6s ease .42s both'}}>
+        {loc.type === 'guess' && !guessOk && (
+          <div style={{display:'flex',flexDirection:'column',gap:14}}>
+            <div style={{
+              background:'rgba(255,255,255,.03)',
+              border:'1px solid rgba(255,255,255,.08)',
+              borderRadius:16,padding:'18px 24px'
+            }}>
+              <p className="f-display" style={{
+                fontSize:21,fontWeight:400,fontStyle:'italic',
+                color:'var(--cream)',lineHeight:1.55
+              }}>
+                "{loc.q}"
+              </p>
+            </div>
+            <input
+              ref={inputRef}
+              className={`ans-input${err?' err':''}`}
+              type="text"
+              placeholder="Where is he?"
+              value={ans}
+              onChange={e=>setAns(e.target.value)}
+              onKeyDown={e=>e.key==='Enter'&&submit()}
+            />
+            {err && (
+              <p style={{textAlign:'center',color:'var(--rose-light)',fontSize:14,animation:'fadeIn .3s ease'}}>
+                Not quite — think back... 💭
+              </p>
+            )}
+            <button className="btn-gold" onClick={submit} style={{width:'100%'}}>
+              Submit
+            </button>
+          </div>
+        )}
+
+        {loc.type === 'guess' && guessOk && (
+          <div style={{display:'flex',flexDirection:'column',alignItems:'center',gap:18,animation:'fadeUp .5s ease'}}>
+            <p className="f-display" style={{
+              fontSize:'clamp(28px,8vw,44px)',fontWeight:300,fontStyle:'italic',
+              color:'var(--gold)',textAlign:'center'
+            }}>
+              {loc.name}
+            </p>
+            {loc.q2 ? (
+              <div style={{display:'flex',flexDirection:'column',gap:14,width:'100%'}}>
+                <div style={{
+                  background:'rgba(255,255,255,.03)',
+                  border:'1px solid rgba(255,255,255,.08)',
+                  borderRadius:16,padding:'18px 24px'
+                }}>
+                  <p style={{fontSize:11,letterSpacing:2.5,textTransform:'uppercase',color:'rgba(245,237,224,.35)',marginBottom:12}}>
+                    Your Clue
+                  </p>
+                  <p className="f-display" style={{
+                    fontSize:21,fontWeight:400,fontStyle:'italic',
+                    color:'var(--cream)',lineHeight:1.55
+                  }}>
+                    "{loc.q2}"
+                  </p>
+                  {loc.hint && (
+                    <p style={{fontSize:13,color:'rgba(245,237,224,.32)',marginTop:10,fontStyle:'italic'}}>
+                      💡 {loc.hint}
+                    </p>
+                  )}
+                </div>
+                <input
+                  className={`ans-input${q2Err?' err':''}`}
+                  type="text"
+                  placeholder="Your answer..."
+                  value={q2Ans}
+                  onChange={e=>setQ2Ans(e.target.value)}
+                  onKeyDown={e=>e.key==='Enter'&&submitQ2()}
+                />
+                {q2Err && (
+                  <p style={{textAlign:'center',color:'var(--rose-light)',fontSize:14,animation:'fadeIn .3s ease'}}>
+                    Not quite — look a little more carefully 👀
+                  </p>
+                )}
+                <button className="btn-gold" onClick={submitQ2} style={{width:'100%'}}>
+                  Submit Answer
+                </button>
+              </div>
+            ) : (
+              <button className="btn-gold pulse" onClick={()=>setUnlocked(true)} style={{fontSize:17,padding:'20px 52px'}}>
+                {loc.btn}
+              </button>
+            )}
+          </div>
+        )}
+
         {loc.type === 'answer' && (
           <div style={{display:'flex',flexDirection:'column',gap:14}}>
             <div style={{
@@ -690,6 +999,17 @@ function FinalReveal() {
 
             {/* Main body */}
             <div style={{marginLeft:118,padding:'30px 26px 30px 18px'}}>
+              <img
+                src="bedouine.png"
+                alt={CFG.CONCERT_ARTIST}
+                style={{
+                  width:'100%',height:160,
+                  objectFit:'cover',objectPosition:'center top',
+                  borderRadius:10,marginBottom:18,
+                  display:'block',
+                  opacity:.92
+                }}
+              />
               <p style={{
                 fontSize:10,letterSpacing:3.5,textTransform:'uppercase',
                 color:'var(--gold)',marginBottom:12,opacity:.8,
@@ -751,8 +1071,7 @@ function FinalReveal() {
               fontSize:'clamp(18px,5vw,26px)',fontStyle:'italic',
               color:'rgba(245,237,224,.58)',lineHeight:1.8
             }}>
-              Happy Birthday, my love.<br/>
-              <span style={{color:'var(--gold)'}}>Here's to every adventure still ahead. 🥂</span>
+              Happy Birthday, skat.<br/>
             </p>
           </div>
         </div>
@@ -765,7 +1084,7 @@ function FinalReveal() {
    ROOT APP
    ═══════════════════════════════════════════ */
 function App() {
-  const [phase, setPhase]   = useState('landing'); // landing|intro|locations|finale
+  const [phase, setPhase]   = useState('landing'); // landing|pin|intro|locations|finale
   const [locIdx, setLocIdx] = useState(0);
 
   const advance = () => {
@@ -781,7 +1100,8 @@ function App() {
     <>
       <Hearts />
       <div style={{position:'relative',zIndex:1}}>
-        {phase === 'landing'   && <Landing onStart={()=>setPhase('intro')} />}
+        {phase === 'landing'   && <Landing onStart={()=>setPhase('pin')} />}
+        {phase === 'pin'       && <PinEntry onUnlock={()=>setPhase('intro')} />}
         {phase === 'intro'     && <StoryIntro onContinue={()=>setPhase('locations')} />}
         {phase === 'locations' && (
           <LocationView
